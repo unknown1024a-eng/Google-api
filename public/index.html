@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google</title>
+<meta name="description" content="Google 검색">
+<style>
+:root{
+  --text:#202124; --muted:#70757a; --blue:#1a73e8; --blue-dark:#1557b0;
+  --border:#dfe1e5; --footer-bg:#f2f2f2; --footer-border:#dadce0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{font-family:arial,'Malgun Gothic','Noto Sans KR',sans-serif;font-size:14px;color:var(--text);background:#fff;min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+button{font:inherit;cursor:pointer}
+
+/* header */
+.ghead{display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:14px 18px 0;min-height:60px}
+.ghead a.glink{font-size:13px;color:#202124;padding:8px 8px;line-height:1;border-radius:4px}
+.ghead a.glink:hover{text-decoration:underline}
+.apps-wrap{position:relative}
+.apps-btn{width:40px;height:40px;border:none;background:transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#5f6368}
+.apps-btn:hover{background:#f1f3f4}
+.signin-btn{height:36px;padding:0 20px;margin-left:8px;background:var(--blue);color:#fff;border:none;border-radius:4px;font-size:14px;font-weight:500;display:inline-flex;align-items:center}
+.signin-btn:hover{background:var(--blue-dark);box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+.gavatar{display:none;width:36px;height:36px;border-radius:50%;background:#1a73e8;color:#fff;align-items:center;justify-content:center;font-weight:600;font-size:14px;margin-left:8px;border:2px solid #fff;box-shadow:0 0 0 1px #dadce0}
+.gavatar.show{display:inline-flex}
+.apps-menu{position:absolute;top:46px;right:-90px;width:320px;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(60,64,67,.28);padding:14px;display:none;z-index:30}
+.apps-menu.open{display:block}
+.apps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.app-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:10px;font-size:12px;color:#3c4043}
+.app-item:hover{background:#f1f3f4}
+.app-ico{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff}
+
+/* hero */
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 16px}
+.glogo{display:block;width:272px;max-width:80vw;height:auto;margin-top:clamp(64px, 16vh, 148px)}
+.glogo svg{display:block;width:100%;height:auto}
+.search-form{width:min(584px,100%);margin-top:28px}
+.searchbox{display:flex;align-items:center;height:46px;border:1px solid var(--border);border-radius:24px;padding:0 14px 0 16px;background:#fff;box-shadow:none;transition:box-shadow .15s,border-color .15s}
+.searchbox:hover{box-shadow:0 1px 6px rgba(32,33,36,.28);border-color:rgba(223,225,229,0)}
+.searchbox:focus-within{box-shadow:0 1px 6px rgba(32,33,36,.28);border-color:rgba(223,225,229,0)}
+.searchbox input{flex:1;min-width:0;height:100%;border:none;outline:none;font-size:16px;color:#202124;background:transparent;font-family:inherit;padding:0 8px}
+.search-icon{flex:none;color:#9aa0a6;display:flex}
+.box-icons{display:flex;align-items:center;gap:4px;flex:none}
+.box-icon-btn{width:36px;height:36px;border:none;background:transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.box-icon-btn:hover{background:#f1f3f4}
+.buttons{display:flex;justify-content:center;gap:10px;margin-top:28px;flex-wrap:wrap}
+.gbtn{height:36px;padding:0 16px;background:#f8f9fa;border:1px solid #f8f9fa;border-radius:4px;color:#3c4043;font-size:14px;font-family:arial,'Malgun Gothic',sans-serif}
+.gbtn:hover{box-shadow:0 1px 1px rgba(0,0,0,.1);background:#f8f9fa;border-color:#dadce0;color:#202124}
+.glang{margin-top:28px;font-size:13px;color:#3c4043;text-align:center;line-height:1.7}
+.glang a{color:#1a0dab}
+.glang a:hover{text-decoration:underline}
+.spacer{height:56px;flex:none}
+
+/* footer */
+.gfoot{background:var(--footer-bg);font-size:14px;color:var(--muted);flex:none}
+.gfoot-row{padding:13px 30px;border-top:1px solid var(--footer-border)}
+.gfoot-top{border-top:none;display:flex;align-items:center;gap:16px;font-size:14px;color:#202124}
+.gfoot-bottom{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.gfoot-links{display:flex;gap:24px;flex-wrap:wrap}
+.gfoot a:hover{text-decoration:underline}
+
+@media(max-width:640px){
+  .ghead{padding:12px 10px 0}
+  .apps-menu{right:-120px}
+  .searchbox{height:44px}
+  .gfoot-row{padding:12px 18px}
+  .gfoot-bottom{gap:10px}
+  .gfoot-links{gap:16px}
+}
+@media(max-height:560px){
+  .glogo{margin-top:36px}
+  .spacer{display:none}
+}
+</style>
+</head>
+<body>
+<header class="ghead">
+  <a class="glink" href="https://mail.google.com/" target="_blank" rel="noopener">Gmail</a>
+  <a class="glink" href="https://images.google.com/" target="_blank" rel="noopener">이미지</a>
+  <div class="apps-wrap">
+    <button class="apps-btn" id="appsBtn" type="button" aria-label="Google 앱" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM6 14c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM6 20c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
+    </button>
+    <div class="apps-menu" id="appsMenu">
+      <div class="apps-grid">
+        <a class="app-item" href="/"><span class="app-ico" style="background:#4285f4">G</span>검색</a>
+        <a class="app-item" href="https://mail.google.com/" target="_blank" rel="noopener"><span class="app-ico" style="background:#ea4335">M</span>Gmail</a>
+        <a class="app-item" href="https://maps.google.com/" target="_blank" rel="noopener"><span class="app-ico" style="background:#34a853">M</span>지도</a>
+        <a class="app-item" href="https://www.youtube.com/" target="_blank" rel="noopener"><span class="app-ico" style="background:#ff0000">▶</span>YouTube</a>
+        <a class="app-item" href="https://translate.google.com/" target="_blank" rel="noopener"><span class="app-ico" style="background:#4285f4">T</span>번역</a>
+        <a class="app-item" href="/signin"><span class="app-ico" style="background:#5f6368">●</span>계정</a>
+      </div>
+    </div>
+  </div>
+  <button class="signin-btn" id="loginBtn" type="button">로그인</button>
+  <button class="gavatar" id="userAvatar" type="button" aria-label="내 계정"></button>
+</header>
+
+<main class="hero">
+  <a class="glogo" href="/" aria-label="Google">
+    <svg viewBox="0 0 272 92" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Google">
+      <path fill="#EA4335" d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/>
+      <path fill="#FBBC05" d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/>
+      <path fill="#4285F4" d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z"/>
+      <path fill="#34A853" d="M225 3v65h-9.5V3h9.5z"/>
+      <path fill="#EA4335" d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z"/>
+      <path fill="#4285F4" d="M35.29 41.41V32H67c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 34.91.36 15.93 16.32.47 35.3.47c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.49.01z"/>
+    </svg>
+  </a>
+
+  <form class="search-form" id="searchForm" action="https://www.google.com/search" method="get">
+    <div class="searchbox">
+      <span class="search-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </span>
+      <input type="text" name="q" id="searchInput" autocomplete="off" aria-label="검색" autofocus>
+      <span class="box-icons">
+        <button class="box-icon-btn" type="button" aria-label="음성 검색" title="음성 검색">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path fill="#4285f4" d="M12 15c1.66 0 3-1.31 3-2.97V5.01C15 3.35 13.66 2 12 2S9 3.35 9 5.01v7.02C9 13.69 10.34 15 12 15z"/><path fill="#34a853" d="M11 18.08h2v3.92h-2z"/><path fill="#fbbc05" d="M7.05 16.87c-1.27-1.33-2.05-2.83-2.05-4.87h2c0 1.45.56 2.52 1.79 3.69l-1.74 1.18z"/><path fill="#ea4335" d="M12 16.93c-1.57 0-2.75-.58-3.92-1.84l-1.74 1.18c1.56 1.69 3.38 2.66 5.66 2.66s4.1-.97 5.66-2.66l-1.74-1.18c-1.17 1.25-2.35 1.84-3.92 1.84z"/><path fill="#4285f4" d="M16.95 16.87c1.13-.97 1.79-2.33 1.79-3.98h-2c0 1.09-.29 2.06-.85 2.79l1.06 1.19z"/></svg>
+        </button>
+        <button class="box-icon-btn" type="button" aria-label="이미지로 검색" title="이미지로 검색">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path fill="#4285f4" d="M12 5a7 7 0 0 1 7 7h-2.1a4.9 4.9 0 0 0-4.9-4.9V5z"/><path fill="#34a853" d="M19 12a7 7 0 0 1-7 7v-2.1a4.9 4.9 0 0 0 4.9-4.9H19z"/><path fill="#fbbc05" d="M12 19a7 7 0 0 1-7-7h2.1a4.9 4.9 0 0 0 4.9 4.9V19z"/><path fill="#ea4335" d="M5 12a7 7 0 0 1 7-7v2.1A4.9 4.9 0 0 0 7.1 12H5z"/><circle cx="12" cy="12" r="3.2" fill="#4285f4"/><circle cx="12" cy="12" r="1.4" fill="#fff"/></svg>
+        </button>
+      </span>
+    </div>
+    <div class="buttons">
+      <button class="gbtn" type="submit">Google 검색</button>
+      <button class="gbtn" type="submit" name="btnI" value="1">I'm Feeling Lucky</button>
+    </div>
+  </form>
+
+  <div class="glang">
+    Google 제공 서비스: <a href="https://www.google.com/intl/en/about/products?tab=uh" target="_blank" rel="noopener">English</a>
+  </div>
+  <div class="spacer"></div>
+</main>
+
+<footer class="gfoot">
+  <div class="gfoot-row gfoot-top">
+    <span>대한민국</span>
+  </div>
+  <div class="gfoot-row gfoot-bottom">
+    <div class="gfoot-links">
+      <a href="https://www.google.com/intl/ko/about.html" target="_blank" rel="noopener">광고</a>
+      <a href="https://www.google.com/intl/ko/ads/" target="_blank" rel="noopener">비즈니스</a>
+      <a href="https://www.google.com/intl/ko/search/howsearchworks/" target="_blank" rel="noopener">검색의 작동 방식</a>
+    </div>
+    <div class="gfoot-links">
+      <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">개인정보처리방침</a>
+      <a href="/terms-of-service">약관</a>
+      <a href="https://www.google.com/preferences?hl=ko" target="_blank" rel="noopener">설정</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  try {
+    var secure = location.protocol === 'https:' ? '; Secure' : '';
+    if (!/(?:^|;\s*)gc_pass=1(?:;|$)/.test(document.cookie)) {
+      document.cookie = 'gc_pass=1; Path=/; Max-Age=1800; SameSite=Lax' + secure;
+    }
+  } catch (e) {}
+
+  var appsBtn = document.getElementById('appsBtn');
+  var appsMenu = document.getElementById('appsMenu');
+  appsBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = appsMenu.classList.toggle('open');
+    appsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.apps-wrap')) {
+      appsMenu.classList.remove('open');
+      appsBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  var loginBtn = document.getElementById('loginBtn');
+  var userAvatar = document.getElementById('userAvatar');
+  var user = null;
+  try { user = JSON.parse(localStorage.getItem('gc_user') || 'null'); } catch (e) {}
+
+  if (user && user.email) {
+    var name = user.name || '';
+    loginBtn.style.display = 'none';
+    userAvatar.classList.add('show');
+    userAvatar.textContent = (name || user.email).charAt(0);
+    userAvatar.title = name + (user.id ? ' (' + user.id + ')' : '');
+    userAvatar.setAttribute('aria-label', name + ' 계정');
+  }
+
+  loginBtn.addEventListener('click', function () {
+    if (user && user.email) location.href = '/store';
+    else location.href = '/signin';
+  });
+  userAvatar.addEventListener('click', function () {
+    if (user && user.email) location.href = '/store';
+    else location.href = '/signin';
+  });
+
+  var searchForm = document.getElementById('searchForm');
+  var searchInput = document.getElementById('searchInput');
+  searchForm.addEventListener('submit', function (e) {
+    if (!searchInput.value.trim()) {
+      e.preventDefault();
+      searchInput.focus();
+      return;
+    }
+    searchInput.value = searchInput.value.trim();
+  });
+})();
+</script>
+</body>
+</html>

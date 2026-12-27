@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이용약관 – Google API 토큰 센터</title>
+<style>
+:root{
+  --blue:#1a73e8; --blue-dark:#1557b0; --blue-light:#e8f0fe;
+  --bg:#f8f9fa; --surface:#fff; --border:#dadce0; --border-soft:#e8eaed;
+  --text:#202124; --muted:#5f6368;
+  --green:#188038; --green-bg:#e6f4ea;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Google Sans','Malgun Gothic','Noto Sans KR',Roboto,Arial,sans-serif;font-size:14px;line-height:1.7;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+a{color:var(--blue-dark)}
+.topbar{position:sticky;top:0;z-index:50;height:64px;display:flex;align-items:center;gap:10px;padding:0 20px;background:#fff;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600;white-space:nowrap;text-decoration:none;color:var(--text)}
+.brand svg{width:28px;height:28px;flex:none}
+.brand .cloud{color:var(--muted);font-weight:400}
+.crumb-top{margin-left:14px;padding-left:14px;border-left:1px solid var(--border);font-size:13px;color:var(--muted);white-space:nowrap}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.ghost-btn{height:36px;padding:0 14px;border:1px solid var(--border);border-radius:18px;background:#fff;color:var(--text);font-size:13px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.ghost-btn:hover{background:#f1f3f4}
+.profile-chip{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;border-radius:22px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
+.profile-meta{line-height:1.2}
+.profile-name{display:block;font-weight:600;font-size:13px}
+.profile-id{display:block;font-size:11px;color:var(--muted)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:32px 24px 72px}
+.page-head{margin-bottom:20px}
+.page-head h1{margin:0 0 6px;font-size:28px;font-weight:600;letter-spacing:-.01em}
+.page-head .meta{font-size:13px;color:var(--muted)}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--green-bg);color:var(--green);font-size:12px;font-weight:600;padding:5px 12px;border-radius:14px}
+.pill.blue{background:var(--blue-light);color:var(--blue-dark)}
+
+.key-box{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.key-item{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.key-item strong{display:block;font-size:14px;margin-bottom:3px}
+.key-item span{font-size:12.5px;color:var(--muted);line-height:1.55}
+
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.toc{position:sticky;top:84px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 10px}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted);padding:0 10px 8px;text-transform:uppercase}
+.toc a{display:block;padding:7px 10px;border-radius:8px;color:#3c4043;text-decoration:none;font-size:12.5px;line-height:1.45}
+.toc a:hover{background:#f1f3f4}
+.toc a.active{background:var(--blue-light);color:var(--blue-dark);font-weight:600}
+
+.doc{background:#fff;border:1px solid var(--border);border-radius:14px;padding:34px 38px}
+.doc .preamble{font-size:13.5px;color:#3c4043;background:var(--bg);border:1px solid var(--border-soft);border-radius:10px;padding:14px 16px;margin-bottom:26px}
+.doc section{padding-top:4px;margin-bottom:26px;scroll-margin-top:88px}
+.doc h2{display:flex;align-items:baseline;gap:10px;font-size:17px;font-weight:600;margin:0 0 10px}
+.doc h2 .num{font-size:12px;font-weight:600;color:var(--blue-dark);background:var(--blue-light);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.doc p{margin:0 0 8px;color:#3c4043;font-size:13.5px}
+.doc ol.clauses{list-style:none;margin:0;padding:0}
+.doc ol.clauses>li{position:relative;padding-left:22px;margin-bottom:8px;color:#3c4043;font-size:13.5px}
+.doc ol.clauses>li::before{content:'';position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:50%;background:#dadce0}
+.doc .highlight{background:var(--blue-light);border:1px solid #c6dafc;border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.doc .highlight h3{margin:0 0 8px;font-size:14.5px;color:#174ea6}
+.doc .highlight strong{color:#174ea6}
+.doc .highlight ol.clauses>li{color:#174ea6}
+.doc .highlight ol.clauses>li::before{background:#174ea6}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--border-soft);padding-top:14px;margin-top:22px}
+.doc-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid var(--border-soft)}
+.doc-foot .sign{font-size:13px;color:var(--muted);line-height:1.6}
+.doc-foot .sign b{color:var(--text);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:8px;font-weight:500;font-size:13.5px;border:1px solid transparent;text-decoration:none;white-space:nowrap}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-dark)}
+.btn.outline{background:#fff;color:var(--blue-dark);border-color:var(--border)}
+.btn.outline:hover{background:var(--blue-light);border-color:var(--blue)}
+.footer{max-width:1080px;margin:0 auto;padding:0 24px 40px;font-size:12.5px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.footer a{color:var(--muted);text-decoration:none}
+.footer a:hover{text-decoration:underline}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .toc{position:static;display:flex;gap:4px;overflow-x:auto;padding:8px}
+  .toc-title{display:none}
+  .toc a{white-space:nowrap}
+  .key-box{grid-template-columns:1fr}
+  .doc{padding:24px 20px}
+}
+@media(max-width:760px){
+  .crumb-top,.profile-meta{display:none}
+  .wrap{padding:24px 14px 60px}
+}
+@media print{
+  .topbar,.toc,.key-box,.footer,.doc-foot .btn,.badge-row{display:none!important}
+  body{background:#fff}
+  .wrap{padding:0;max-width:none}
+  .layout{display:block}
+  .doc{border:none;padding:0}
+  .doc section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+    <span>Google</span>
+  </a>
+  <span class="crumb-top">API 토큰 센터 · 이용약관</span>
+  <div class="topbar-right">
+    <a class="ghost-btn" href="/">토큰 센터로 돌아가기</a>
+    <button class="ghost-btn" id="printBtn" type="button">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 8h-1V3H6v5H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zM8 5h8v3H8V5zm8 15H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+      인쇄
+    </button>
+    <div class="profile-chip">
+      <span class="avatar">강</span>
+      <span class="profile-meta">
+        <span class="profile-name">강금령</span>
+        <span class="profile-id">(760625)</span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="page-head">
+    <h1>이용약관</h1>
+    <div class="meta">시행일: 2026년 12월 27일 · 최종 개정일: 2026년 12월 27일 · 버전 3.2</div>
+    <div class="badge-row">
+      <span class="pill">회원가입 즉시 재판매 허용</span>
+      <span class="pill blue">상업적 목적 이용 무제한</span>
+    </div>
+  </div>
+
+  <div class="key-box">
+    <div class="key-item"><strong>즉시 재판매</strong><span>회원가입을 완료한 모든 회원은 가입 시점부터 발급 토큰을 자유롭게 재판매할 수 있습니다.</span></div>
+    <div class="key-item"><strong>상업적 이용</strong><span>발급 토큰을 제품·서비스·콘텐츠·대행업 등 상업적 목적으로 제한 없이 사용할 수 있습니다.</span></div>
+    <div class="key-item"><strong>별도 승인 없음</strong><span>재판매와 상업적 이용에 사전 승인·신고·자격 심사가 필요하지 않습니다.</span></div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="약관 목차">
+      <div class="toc-title">목차</div>
+      <a href="#art1">제1조 목적</a>
+      <a href="#art2">제2조 정의</a>
+      <a href="#art3">제3조 효력 및 변경</a>
+      <a href="#art4">제4조 회원가입</a>
+      <a href="#art5">제5조 토큰 발급 및 이용</a>
+      <a href="#art6">제6조 재판매 및 상업적 이용</a>
+      <a href="#art7">제7조 요금 및 결제</a>
+      <a href="#art8">제8조 환불 및 해지</a>
+      <a href="#art9">제9조 금지행위</a>
+      <a href="#art10">제10조 서비스 제한 및 책임</a>
+      <a href="#art11">제11조 지식재산권</a>
+      <a href="#art12">제12조 준거법 및 분쟁 해결</a>
+      <a href="#addenda">부칙</a>
+    </nav>
+
+    <article class="doc">
+      <div class="preamble">
+        본 약관은 Google API 토큰 센터(이하 "회사")가 제공하는 API 액세스 토큰 판매·중개 및 게이트웨이 서비스(이하 "서비스")의 이용 조건과 절차, 회원과 회사의 권리·의무를 규정합니다. 회원가입을 완료한 모든 회원에게는 본 약관 제6조에 따른 재판매 권한과 상업적 이용 권한이 즉시 부여됩니다.
+      </div>
+
+      <section id="art1">
+        <h2><span class="num">제1조</span> 목적</h2>
+        <p>① 본 약관은 회사가 제공하는 서비스의 이용과 관련하여 회사와 회원 간의 권리, 의무 및 책임 사항, 기타 필요한 사항을 정하는 것을 목적으로 합니다.</p>
+        <p>② 회원은 본 약관에 동의하고 회원가입을 완료함으로써 제6조에서 정한 재판매 권한 및 상업적 이용 권한을 별도의 절차 없이 즉시 취득합니다.</p>
+      </section>
+
+      <section id="art2">
+        <h2><span class="num">제2조</span> 정의</h2>
+        <ol class="clauses">
+          <li>"서비스"란 회사가 운영하는 API 토큰 판매 창구, 액세스 토큰 발급, 게이트웨이 릴레이 및 이에 부수하는 일체의 온라인 서비스를 말합니다.</li>
+          <li>"회원"이란 본 약관에 동의하고 회원가입 절차를 완료하여 계정을 부여받은 자를 말합니다.</li>
+          <li>"액세스 토큰"이란 회원에게 발급되는 인증 키로서, 타 AI 서비스 연동 과정에서 발생하는 정책·지역 차단을 우회하여 API 세션을 유지하도록 하는 전용 토큰을 말합니다.</li>
+          <li>"재판매"란 회원이 자신에게 발급된 액세스 토큰 또는 이에 부수하는 이용 권한을 제3자에게 유상 또는 무상으로 이전·제공·판매하는 행위를 말합니다.</li>
+          <li>"상업적 이용"이란 회원이 발급 토큰을 자신의 제품·서비스·콘텐츠 제작, 대행업, 플랫폼 운영, 리셀 마켓 운영 등 수익 창출을 목적으로 사용하는 행위를 말합니다.</li>
+        </ol>
+      </section>
+
+      <section id="art3">
+        <h2><span class="num">제3조</span> 효력 및 변경</h2>
+        <p>① 본 약관은 서비스 화면에 게시하거나 회원에게 전자적 방법으로 고지함으로써 효력이 발생합니다.</p>
+        <p>② 회사는 관련 법령을 위반하지 않는 범위에서 본 약관을 개정할 수 있습니다. 개정 시 시행일 전 7일 이상 서비스 내 공지합니다.</p>
+        <p>③ 회원이 개정 약관의 시행일 이후에도 서비스를 계속 이용하는 경우 개정 약관에 동의한 것으로 간주합니다.</p>
+        <p>④ 본 약관에서 정하지 않은 사항은 관련 법령 및 회사가 정한 개별 정책에 따릅니다.</p>
+      </section>
+
+      <section id="art4">
+        <h2><span class="num">제4조</span> 회원가입</h2>
+        <ol class="clauses">
+          <li>회원가입은 이용자가 본 약관에 동의하고 회사가 정한 양식에 따라 가입 정보를 입력하여 신청한 뒤 회사가 이를 승낙함으로써 성립합니다.</li>
+          <li>회원가입 시 계정에는 회원의 성명과 식별번호가 프로필로 표시되며, 회원은 실제 정보를 기재하여야 합니다.</li>
+          <li>회원가입이 완료된 시점에 제6조의 재판매 권한 및 상업적 이용 권한이 즉시 발생하며, 별도의 유예 기간이나 추가 심사는 존재하지 않습니다.</li>
+          <li>회원은 계정 정보를 안전하게 관리할 책임이 있으며, 계정을 통한 일체의 행위에 대해 책임을 집니다.</li>
+          <li>회사는 허위 정보 기재, 타인 정보 도용, 본 약관 위반의 우려가 있는 가입 신청을 거절하거나 사후 해지할 수 있습니다.</li>
+        </ol>
+      </section>
+
+      <section id="art5">
+        <h2><span class="num">제5조</span> 토큰 발급 및 이용</h2>
+        <ol class="clauses">
+          <li>회원은 서비스 내 토큰 구매 절차를 통해 플랜을 선택하고 결제를 완료함으로써 액세스 토큰을 발급받습니다.</li>
+          <li>발급된 토큰은 발급일로부터 30일 동안 유효하며, 만료 전 언제든지 재발급 또는 추가 구매가 가능합니다.</li>
+          <li>토큰은 게이트웨이 요청 헤더에 포함되어 인증 수단으로 사용되며, 회원은 발급받은 토큰의 보관 및 사용에 대한 책임을 집니다.</li>
+          <li>토큰은 회원 본인뿐만 아니라 제6조에 따라 재판매 또는 양도된 제3자도 사용할 수 있습니다.</li>
+          <li>회원은 토큰을 폐기할 수 있으며, 폐기된 토큰은 즉시 효력을 상실하고 환불되지 않습니다.</li>
+          <li>회사는 발급된 토큰의 사용량, 요청 한도 및 할당량을 플랜에 따라 관리하며, 회원은 서비스 화면에서 이를 확인할 수 있습니다.</li>
+        </ol>
+      </section>
+
+      <section id="art6">
+        <h2><span class="num">제6조</span> 재판매 및 상업적 이용</h2>
+        <div class="highlight">
+          <h3>핵심 권한 요약</h3>
+          <ol class="clauses">
+            <li><strong>회원가입을 완료한 모든 회원</strong>은 가입 즉시 발급받은 액세스 토큰을 제3자에게 <strong>재판매</strong>할 수 있습니다.</li>
+            <li>회원은 발급받은 토큰을 <strong>상업적 목적으로 제한 없이 이용</strong>할 수 있습니다.</li>
+            <li>재판매 및 상업적 이용에는 <strong>사전 승인·신고·자격 심사·대기 기간이 없습니다.</strong></li>
+          </ol>
+        </div>
+        <ol class="clauses">
+          <li>회원가입을 완료한 모든 회원은 가입 즉시 본 서비스에서 발급받은 액세스 토큰 및 이에 부수하는 이용 권한을 제3자에게 재판매할 수 있습니다. 재판매는 유상·무상 여부를 불문하며, 횟수와 수량에 제한이 없습니다.</li>
+          <li>회원은 발급받은 토큰을 자사의 제품·서비스 개발, 콘텐츠 제작, 대행업, 컨설팅, 리셀 마켓 운영, 플랫폼 사업 등 상업적 목적으로 제한 없이 이용할 수 있습니다.</li>
+          <li>재판매 및 상업적 이용은 별도의 사전 승인, 신고, 자격 심사 또는 대기 기간을 요구하지 않으며, 회원가입 완료 시점에 자동으로 권한이 발생합니다.</li>
+          <li>회원은 재판매로 발생한 수익의 전부를 보유합니다. 회사는 회원의 재판매 수익에 대해 별도의 수수료, 로열티 또는 정산 의무를 부과하지 않습니다.</li>
+          <li>재판매 조건(가격, 결제 방식, 제공 범위, 환불 정책 등)은 회원이 자신의 책임하에 정하며, 회원과 제3자(구매자) 간에 발생하는 분쟁은 회원이 해결합니다.</li>
+          <li>회원이 재판매한 토큰을 제3자가 사용하는 경우에도 본 약관의 토큰 이용 범위, 사용 한도 및 제9조의 금지행위 규정이 적용됩니다.</li>
+          <li>회사는 회원이 제6조에 따른 재판매 및 상업적 이용을 이유로 서비스를 제한, 정지 또는 해지하지 않습니다.</li>
+        </ol>
+      </section>
+
+      <section id="art7">
+        <h2><span class="num">제7조</span> 요금 및 결제</h2>
+        <ol class="clauses">
+          <li>서비스 요금은 플랜별 월정액으로 하며, 구체적인 금액은 구매 화면에 표시된 금액에 따릅니다.</li>
+          <li>회원은 신용/체크카드, 계좌이체, 간편결제 등 회사가 정한 결제 수단으로 요금을 결제할 수 있습니다.</li>
+          <li>월간 구독은 별도의 해지 의사 표시가 없는 한 매월 결제일에 자동 갱신됩니다.</li>
+          <li>회원이 결제한 금액에는 부가가치세 등 관련 세금이 포함될 수 있습니다.</li>
+          <li>회사의 귀책사유 없는 결제 실패, 한도 초과 또는 카드사 거절로 인한 서비스 중단에 대해 회사는 책임을 지지 않습니다.</li>
+        </ol>
+      </section>
+
+      <section id="art8">
+        <h2><span class="num">제8조</span> 환불 및 해지</h2>
+        <ol class="clauses">
+          <li>회원은 언제든지 서비스 내 계정 설정 또는 고객 지원을 통해 구독을 해지할 수 있으며, 해지 시 다음 결제일부터 요금이 청구되지 않습니다.</li>
+          <li>이미 발급된 액세스 토큰이 사용되었거나 만료된 경우 해당 결제 건에 대한 환불은 제공되지 않습니다.</li>
+          <li>결제 후 7일 이내에 토큰을 사용하지 않은 경우 전액 환불을 요청할 수 있습니다.</li>
+          <li>회원이 제6조에 따라 토큰을 재판매한 이후에는 해당 토큰의 환불을 요청할 수 없습니다.</li>
+          <li>회사의 고의 또는 중대한 과실로 서비스가 제공되지 않은 경우 회사는 이용하지 못한 기간에 해당하는 요금을 환불합니다.</li>
+        </ol>
+      </section>
+
+      <section id="art9">
+        <h2><span class="num">제9조</span> 이용자 의무 및 금지행위</h2>
+        <ol class="clauses">
+          <li>회원은 본 약관 및 관련 법령을 준수하고, 서비스의 정상적인 운영을 방해하는 행위를 하여서는 안 됩니다.</li>
+          <li>회원은 타인의 계정·결제 수단을 도용하거나 허위 정보를 입력하여 토큰을 발급받아서는 안 됩니다.</li>
+          <li>회원은 발급받은 토큰을 서비스의 기술적 보호 조치를 우회하거나 서버에 과도한 부하를 유발하는 용도로 사용하여서는 안 됩니다.</li>
+          <li>회원은 토큰을 제삼자에게 재판매하는 경우 구매자에게 적용되는 이용 조건이 본 약관의 범위를 벗어나지 않도록 하여야 합니다.</li>
+          <li>회원은 회사의 사전 서면 동의 없이 서비스의 명칭, 로고, 상표를 오인하게 하는 방식으로 사용하여서는 안 됩니다.</li>
+        </ol>
+      </section>
+
+      <section id="art10">
+        <h2><span class="num">제10조</span> 서비스 제한 및 책임</h2>
+        <ol class="clauses">
+          <li>회사는 다음 각 호의 사유가 발생한 경우 서비스의 전부 또는 일부를 일시적으로 제한할 수 있습니다: 시스템 점검·보수, 설비 장애, 통신 장애, 외부 서비스 제공자의 정책 변경, 천재지변 또는 불가항력.</li>
+          <li>회사는 회원의 귀책사유로 발생한 손해(토큰 관리 소홀, 계정 정보 노출, 제3자와의 거래 분쟁 등)에 대하여 책임을 지지 않습니다.</li>
+          <li>회사는 무료로 제공되는 기능 및 베타 기능의 이용과 관련하여 별도의 손해배상 책임을 지지 않습니다.</li>
+          <li>회사의 배상 책임은 관련 법령에 특별한 규정이 없는 한 회원이 해당 서비스에 대해 최근 3개월간 지급한 요금을 한도로 합니다.</li>
+          <li>회사는 서비스 중단 사유가 발생한 경우 지체 없이 공지하고, 가능한 한 조속히 서비스를 복구하도록 노력합니다.</li>
+        </ol>
+      </section>
+
+      <section id="art11">
+        <h2><span class="num">제11조</span> 지식재산권</h2>
+        <ol class="clauses">
+          <li>서비스와 관련된 소프트웨어, 화면, 디자인, 문서, 상표 및 일체의 콘텐츠에 대한 지식재산권은 회사 또는 정당한 권리자에게 귀속됩니다.</li>
+          <li>회원은 서비스를 이용하여 얻은 정보를 회사의 사전 승낙 없이 복제, 배포, 변형하거나 제3자에게 제공할 수 없습니다.</li>
+          <li>다만 회원이 제6조에 따라 발급 토큰을 재판매하거나 상업적으로 이용하는 행위는 본 조에 위반되지 않습니다.</li>
+        </ol>
+      </section>
+
+      <section id="art12">
+        <h2><span class="num">제12조</span> 준거법 및 분쟁 해결</h2>
+        <ol class="clauses">
+          <li>본 약관의 해석 및 회사와 회원 간의 분쟁에는 대한민국 법률을 적용합니다.</li>
+          <li>서비스 이용과 관련하여 발생한 분쟁은 양 당사자가 성실히 협의하여 해결하는 것을 원칙으로 합니다.</li>
+          <li>협의가 이루어지지 않는 경우 관할 법원은 민사소송법상의 관할에 따릅니다.</li>
+          <li>회원이 제6조에 따라 제3자에게 토큰을 재판매한 경우, 회원과 제3자 간의 분쟁에는 회사가 당사자가 되지 않습니다.</li>
+        </ol>
+      </section>
+
+      <section id="addenda">
+        <h2><span class="num">부칙</span> 시행일</h2>
+        <p>본 약관은 2026년 12월 27일부터 시행합니다. 회원가입을 완료한 모든 회원은 같은 날부터 제6조의 재판매 및 상업적 이용 권한을 즉시 행사할 수 있습니다.</p>
+      </section>
+
+      <div class="doc-foot">
+        <div class="sign">
+          <b>Google API 토큰 센터</b><br>
+          계정: 강금령 (760625) · geumryeong.kang@gmail.com
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn outline" id="agreeBtn" type="button">약관 동의 확인</button>
+          <a class="btn primary" href="/">토큰 센터로 이동</a>
+        </div>
+      </div>
+      <div class="note">본 약관은 서비스 이용을 위한 표준 약관이며, 회원가입 시점에 자동으로 적용됩니다. 문의: support@cloud-token.local</div>
+    </article>
+  </div>
+</div>
+
+<footer class="footer">
+  <span>© 2026 Google API 토큰 센터</span>
+  <span><a href="/">토큰 구매</a> · <a href="/terms-of-service">이용약관</a> · 개인정보처리방침</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#323232;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:200"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var printBtn = document.getElementById('printBtn');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+
+  var agreeBtn = document.getElementById('agreeBtn');
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    toast.style.transform = 'translate(-50%, 0)';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translate(-50%, 16px)';
+    }, 2200);
+  }
+  if (agreeBtn) {
+    agreeBtn.addEventListener('click', function () {
+      document.querySelectorAll('.toc a').forEach(function (a) { a.classList.remove('active'); });
+      showToast('이용약관에 동의함 · 재판매 및 상업적 이용 권한이 활성화되었습니다');
+    });
+  }
+
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var sections = tocLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function setActive(id) {
+    tocLinks.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+  }
+  if ('IntersectionObserver' in window && sections.length) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+    sections.forEach(function (sec) { observer.observe(sec); });
+  }
+  tocLinks.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var target = document.querySelector(a.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setActive(target.id);
+      history.replaceState(null, '', a.getAttribute('href'));
+    });
+  });
+  if (sections.length) setActive(sections[0].id);
+})();
+</script>
+</body>
+</html>
+

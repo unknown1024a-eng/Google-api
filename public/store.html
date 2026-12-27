@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 액세스 토큰 구매 – Google</title>
+<style>
+:root{
+  --blue:#1a73e8; --blue-dark:#1557b0; --blue-light:#e8f0fe;
+  --bg:#f8f9fa; --surface:#fff; --border:#dadce0; --border-soft:#e8eaed;
+  --text:#202124; --muted:#5f6368;
+  --green:#188038; --green-bg:#e6f4ea; --red:#d93025; --red-bg:#fce8e6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Google Sans','Malgun Gothic','Noto Sans KR',Roboto,Arial,sans-serif;font-size:14px;line-height:1.5;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+code{font-family:'SF Mono',Consolas,'Courier New',monospace}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;height:64px;display:flex;align-items:center;gap:16px;padding:0 20px;background:#fff;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600;white-space:nowrap}
+.brand svg{width:28px;height:28px;flex:none}
+.brand .cloud{color:var(--muted);font-weight:400}
+.brand-sub{font-size:12px;color:var(--muted);border-left:1px solid var(--border);padding-left:10px;margin-left:2px;font-weight:500}
+.search{position:relative;flex:1;max-width:560px}
+.search input{width:100%;height:40px;border:1px solid transparent;background:#f1f3f4;border-radius:8px;padding:0 16px 0 42px;font:inherit;outline:none;color:var(--text)}
+.search input:focus{background:#fff;border-color:var(--border);box-shadow:0 1px 3px rgba(60,64,67,.2)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.project-pill{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--border);border-radius:18px;color:var(--text);background:#fff;font-weight:500;font-size:13px;white-space:nowrap}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);position:relative;flex:none}
+.icon-btn:hover{background:#f1f3f4}
+.profile{position:relative}
+.profile-chip{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px 0 4px;border-radius:22px;border:1px solid transparent;background:transparent}
+.profile-chip:hover{background:#f1f3f4}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
+.profile-meta{text-align:left;line-height:1.2}
+.profile-name{display:block;font-weight:600;font-size:13px}
+.profile-id{display:block;font-size:11px;color:var(--muted)}
+.profile-menu{position:absolute;right:0;top:52px;width:270px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 4px 16px rgba(60,64,67,.25);padding:8px;display:none;z-index:60}
+.profile-menu.open{display:block}
+.pm-head{display:flex;align-items:center;gap:12px;padding:10px 10px 14px;border-bottom:1px solid var(--border-soft);margin-bottom:6px}
+.pm-head .avatar{width:44px;height:44px;font-size:18px}
+.pm-name{font-weight:600;font-size:14px}
+.pm-id{font-size:12px;color:var(--muted);word-break:break-all}
+.pm-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13px}
+.pm-item:hover{background:#f1f3f4}
+.pm-item .muted{margin-left:auto;font-size:12px}
+
+/* layout */
+.layout{display:flex;min-height:calc(100vh - 64px)}
+.sidenav{width:256px;flex:none;background:#fff;border-right:1px solid var(--border-soft);padding:16px 12px}
+.nav-item{display:flex;align-items:center;gap:14px;width:100%;height:44px;padding:0 14px;border:none;background:transparent;border-radius:22px;color:var(--text);font-size:14px;font-weight:500;text-align:left;margin-bottom:2px}
+.nav-item svg{flex:none;color:var(--muted)}
+.nav-item:hover{background:#f1f3f4}
+.nav-item.active{background:var(--blue-light);color:var(--blue-dark)}
+.nav-item.active svg{color:var(--blue-dark)}
+.nav-title{padding:8px 14px 6px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.nav-foot{margin-top:24px;padding:14px;border:1px solid var(--border-soft);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.6}
+.nav-foot strong{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
+.main{flex:1;min-width:0;padding:28px 32px 56px}
+.page{display:none;max-width:1160px}
+.page.active{display:block}
+.page-head{margin-bottom:22px}
+.page-head h1{margin:0 0 4px;font-size:24px;font-weight:500}
+.page-head p{margin:0;color:var(--muted)}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:8px}
+
+/* cards & stats */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.card-pad{padding:20px 22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat{padding:18px 20px}
+.stat .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.stat .value{font-size:26px;font-weight:600;line-height:1.1}
+.stat .sub{font-size:12px;color:var(--muted);margin-top:6px}
+.grid-2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.grid-2.even{grid-template-columns:1fr 1fr}
+.section-title{font-size:15px;font-weight:600;margin:0 0 4px}
+.section-sub{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--blue-light);border:1px solid #c6dafc;color:#174ea6;border-radius:12px;padding:14px 16px;margin-bottom:20px;font-size:13.5px;line-height:1.6}
+.banner svg{flex:none;margin-top:2px}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plan{position:relative;background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;display:flex;flex-direction:column}
+.plan.featured{border-color:var(--blue);box-shadow:0 1px 6px rgba(26,115,232,.25)}
+.plan-badge{position:absolute;top:-11px;left:22px;background:var(--blue);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px}
+.plan h3{margin:0 0 2px;font-size:17px;font-weight:600}
+.plan .plan-desc{color:var(--muted);font-size:12.5px;margin:0 0 14px;min-height:19px}
+.plan .price{font-size:28px;font-weight:600;line-height:1.2}
+.plan .price small{font-size:13px;font-weight:400;color:var(--muted)}
+.plan ul{list-style:none;margin:16px 0 20px;padding:0;flex:1}
+.plan li{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:5px 0;color:#3c4043}
+.plan li svg{flex:none;color:var(--green);margin-top:2px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:8px;font-weight:500;font-size:14px;border:1px solid transparent;text-decoration:none;white-space:nowrap}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-dark)}
+.btn.primary:disabled{background:#a8c7fa;cursor:default}
+.btn.outline{background:#fff;color:var(--blue-dark);border-color:var(--border)}
+.btn.outline:hover{background:var(--blue-light);border-color:var(--blue)}
+.btn.block{width:100%}
+
+/* tables */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:12px 16px;border-bottom:1px solid var(--border);white-space:nowrap;background:#fafafa}
+td{padding:13px 16px;border-bottom:1px solid var(--border-soft);vertical-align:middle;font-size:13px}
+tr:last-child td{border-bottom:none}
+.tok-name{font-weight:500;white-space:nowrap}
+.tok-plan{font-size:12px;color:var(--muted)}
+.tok-cell{display:flex;align-items:center;gap:8px;max-width:340px}
+.tok-code{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f1f3f4;border-radius:6px;padding:6px 9px;font-size:12px;color:#3c4043}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.badge.ok{background:var(--green-bg);color:var(--green)}
+.badge.off{background:#f1f3f4;color:var(--muted)}
+.mini-btn{border:1px solid var(--border);background:#fff;border-radius:6px;height:28px;padding:0 10px;font-size:12px;color:var(--blue-dark);white-space:nowrap}
+.mini-btn:hover{background:var(--blue-light);border-color:var(--blue)}
+.mini-btn.danger{color:var(--red)}
+.mini-btn.danger:hover{background:var(--red-bg);border-color:#f3b6b2}
+.empty{padding:44px 16px;text-align:center;color:var(--muted)}
+
+/* progress & activity */
+.progress{height:8px;border-radius:4px;background:#e8eaed;overflow:hidden;margin-top:10px}
+.progress>span{display:block;height:100%;background:var(--blue);border-radius:4px}
+.quota-row{display:flex;justify-content:space-between;font-size:13px;margin-top:18px}
+.quota-row:first-of-type{margin-top:0}
+.activity{list-style:none;margin:0;padding:0}
+.activity li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:13px}
+.activity li:last-child{border-bottom:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.activity time{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+
+/* modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(32,33,36,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+.modal-backdrop.show{display:flex}
+.modal{width:min(480px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 0}
+.modal-head h2{margin:0;font-size:18px;font-weight:600}
+.modal-body{padding:16px 22px 22px}
+.order-summary{background:var(--bg);border:1px solid var(--border-soft);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.os-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.os-top strong{font-size:15px}
+.os-price{font-size:17px;font-weight:600;color:var(--blue-dark);white-space:nowrap}
+.os-desc{font-size:12.5px;color:var(--muted);margin:4px 0 8px}
+.os-list{font-size:12.5px;color:#3c4043;line-height:1.7}
+.field{display:block;margin-bottom:14px;border:none;padding:0;min-width:0}
+.field>span,.field legend{display:block;font-size:12.5px;font-weight:600;color:#3c4043;margin-bottom:6px;padding:0}
+.field input[type=email]{width:100%;height:40px;border:1px solid var(--border);border-radius:8px;padding:0 12px;font:inherit;outline:none;color:var(--text)}
+.field input[type=email]:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-light)}
+.radio{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border-soft);border-radius:8px;margin-bottom:6px;font-size:13px;cursor:pointer}
+.radio:has(input:checked){border-color:var(--blue);background:var(--blue-light)}
+.radio-note{margin-left:auto;font-size:12px;color:var(--muted)}
+.success-icon{width:48px;height:48px;border-radius:50%;background:var(--green-bg);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin:4px auto 12px}
+#modalSuccessStep h3{text-align:center;margin:0 0 6px;font-size:17px}
+#modalSuccessStep>p{text-align:center;margin:0 0 16px;font-size:13px}
+.token-box{display:flex;align-items:center;gap:8px;background:#f1f3f4;border-radius:8px;padding:8px 8px 8px 12px;margin-bottom:12px}
+.token-box code{flex:1;min-width:0;font-size:11.5px;word-break:break-all;color:#202124}
+.issued-meta{font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:16px}
+.issued-meta b{color:#3c4043;font-weight:500}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#323232;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:200}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* responsive */
+@media(max-width:1100px){.profile-meta{display:none}.brand-sub{display:none}}
+@media(max-width:1000px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .plans{grid-template-columns:1fr}
+  .grid-2,.grid-2.even{grid-template-columns:1fr}
+  .sidenav{width:72px;padding:12px 8px}
+  .nav-item{justify-content:center;padding:0}
+  .nav-item span{display:none}
+  .nav-title,.nav-foot{display:none}
+}
+@media(max-width:760px){.search{display:none}}
+@media(max-width:640px){
+  .main{padding:20px 16px 48px}
+  .stats{grid-template-columns:1fr}
+  .project-pill,.sidenav{display:none}
+}
+
+/* reseller token store */
+.plans.reseller{grid-template-columns:minmax(0,620px);justify-content:center}
+.plans.reseller .plan{padding:26px 28px}
+.plans.reseller .price-line{font-size:26px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.plans.reseller .price-line small{font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
+.unit-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:16px 0 4px;padding:12px 14px;background:var(--bg);border:1px solid var(--border-soft);border-radius:10px;font-size:13px}
+.unit-row strong{font-size:16px;color:var(--blue-dark)}
+.qty-field{display:block;margin:0 0 14px}
+.qty-field>span{display:block;font-size:12.5px;font-weight:600;color:#3c4043;margin-bottom:6px}
+.qty-control{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff}
+.qty-control button{width:38px;height:38px;border:none;background:#fff;color:var(--blue-dark);font-size:20px;line-height:1;font-weight:500;display:inline-flex;align-items:center;justify-content:center}
+.qty-control button:hover{background:var(--blue-light)}
+.qty-control button:disabled{color:#bdc1c6;background:#fff;cursor:default}
+.qty-control input{width:60px;height:38px;border:none;border-left:1px solid var(--border);border-right:1px solid var(--border);text-align:center;font:inherit;font-weight:600;font-size:14px;color:var(--text);outline:none;background:#fff;-moz-appearance:textfield}
+.qty-control input::-webkit-inner-spin-button,.qty-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.qty-hint{font-size:12px;color:var(--muted);margin-left:10px}
+.total-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 14px;border:1px solid #c6dafc;background:var(--blue-light);border-radius:10px;color:#174ea6;font-size:13px}
+.total-row strong{font-size:20px;color:#174ea6}
+.token-result-list{display:flex;flex-direction:column;gap:8px;max-height:230px;overflow:auto;margin-bottom:12px}
+.token-result-list .token-box{margin:0}
+.token-result-list .token-box .btn{height:32px;padding:0 12px;font-size:12.5px}
+.token-result-list .tk-label{flex:none;font-size:11px;font-weight:600;color:var(--muted);min-width:44px}
+.token-result-list .token-box code{font-size:11px}
+.issued-total{display:flex;justify-content:space-between;align-items:baseline;background:var(--bg);border:1px solid var(--border-soft);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.issued-total strong{color:var(--blue-dark);font-size:15px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+    <span>Google</span>
+    <span class="brand-sub">API 토큰 센터</span>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <input type="text" placeholder="리소스 검색 (예: gateway, token)" aria-label="검색">
+  </div>
+  <div class="topbar-right">
+    <button class="project-pill" type="button">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+      <span data-user-project>geumryeong-760625</span>
+    </button>
+    <button class="icon-btn" type="button" aria-label="지원">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26a2 2 0 1 0-3.41-1.41H8a4 4 0 1 1 7.07 2.25z"/></svg>
+    </button>
+    <button class="icon-btn" type="button" aria-label="알림">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+    </button>
+    <div class="profile">
+      <button class="profile-chip" id="profileChip" type="button" aria-haspopup="true" aria-expanded="false">
+        <span class="avatar" data-user-initial>강</span>
+        <span class="profile-meta">
+          <span class="profile-name" data-user-name>강금령</span>
+          <span class="profile-id">(<span data-user-id>760625</span>)</span>
+        </span>
+      </button>
+      <div class="profile-menu" id="profileMenu">
+        <div class="pm-head">
+          <span class="avatar" data-user-initial>강</span>
+          <div>
+            <div class="pm-name"><span data-user-name>강금령</span> <span class="muted" style="font-weight:400">(<span data-user-id>760625</span>)</span></div>
+            <div class="pm-id" data-user-email>geumryeong.kang@gmail.com</div>
+          </div>
+        </div>
+        <a class="pm-item" href="#" data-goto="billing">결제 및 플랜 <span class="muted">리셀러</span></a>
+        <a class="pm-item" href="#" data-goto="keys">내 토큰 <span class="muted"><span data-active-tokens>1</span>개</span></a>
+        <a class="pm-item" href="#" data-goto="usage">사용량 <span class="muted">이번 달 103건</span></a>
+        <a class="pm-item" href="#" id="logoutLink">로그아웃 <span class="muted">세션 종료</span></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidenav">
+    <div class="nav-title">Cloud API</div>
+    <button class="nav-item active" data-view="dashboard" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
+      <span>대시보드</span>
+    </button>
+    <button class="nav-item" data-view="tokens" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.65 10A5.99 5.99 0 0 0 7 6a6 6 0 1 0 0 12 5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 16a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
+      <span>토큰 구매</span>
+    </button>
+    <button class="nav-item" data-view="keys" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 5h18v2H3V5zm0 6h18v2H3v-2zm0 6h12v2H3v-2z"/></svg>
+      <span>내 토큰</span>
+    </button>
+    <button class="nav-item" data-view="usage" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+      <span>사용량</span>
+    </button>
+    <button class="nav-item" data-view="billing" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+      <span>결제</span>
+    </button>
+    <div class="nav-foot">
+      <strong>게이트웨이 상태</strong>
+      모든 리전 정상 · 차단 해제 가동 중
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="page active" id="view-dashboard">
+      <div class="page-head">
+        <div class="crumb">프로젝트 · <span data-user-project>geumryeong-760625</span></div>
+        <h1>대시보드</h1>
+        <p><span data-user-name>강금령</span>(<span data-user-id>760625</span>) 계정의 API 액세스 토큰 현황입니다.</p>
+      </div>
+      <div class="stats">
+        <div class="card stat"><div class="label">활성 토큰</div><div class="value" data-active-tokens>1</div><div class="sub">폐기 즉시 반영</div></div>
+        <div class="card stat"><div class="label">이번 달 요청</div><div class="value">103</div><div class="sub">할당량 1,000,000건 중 0.01%</div></div>
+        <div class="card stat"><div class="label">차단 해제 성공률</div><div class="value">99.03%</div><div class="sub">최근 24시간 · 실패 1건</div></div>
+        <div class="card stat"><div class="label">현재 플랜</div><div class="value" style="font-size:22px;padding-top:3px">리셀러</div><div class="sub">하나당 100원 · 수량 결제</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-pad">
+          <h2 class="section-title">최근 활동</h2>
+          <p class="section-sub">게이트웨이에서 처리된 최근 토큰 이벤트</p>
+          <ul class="activity">
+            <li><span class="dot"></span> 기본 게이트웨이 토큰으로 요청 103건 처리 <time>2분 전</time></li>
+            <li><span class="dot"></span> 차단 정책 갱신 동기화 완료 <time>18분 전</time></li>
+            <li><span class="dot"></span> 리셀러 단가 100원 적용 확인 <time>1시간 전</time></li>
+            <li><span class="dot"></span> 게이트웨이 릴레이 리전 ap-northeast-2 추가 <time>3시간 전</time></li>
+            <li><span class="dot"></span> 토큰 발급 즉시 재판매 권한 확인 <time>어제</time></li>
+          </ul>
+        </div>
+        <div class="card card-pad">
+          <h2 class="section-title">할당량 사용량</h2>
+          <p class="section-sub">리셀러 플랜 · 트래픽 기준</p>
+          <div class="quota-row"><span>월 요청</span><span>103 / 1,000,000</span></div>
+          <div class="progress"><span style="width:0.01%"></span></div>
+          <div class="quota-row"><span>분당 요청</span><span>1 / 300</span></div>
+          <div class="progress"><span style="width:0.3%"></span></div>
+          <div class="quota-row"><span>일 요청</span><span>103 / 33,333</span></div>
+          <div class="progress"><span style="width:0.3%"></span></div>
+          <button class="btn outline block" style="margin-top:20px" type="button" data-goto="tokens">토큰 구매</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="view-tokens">
+      <div class="page-head">
+        <div class="crumb">Cloud API · 결제</div>
+        <h1>토큰 구매</h1>
+        <p>리셀러 토큰을 하나당 100원에 구매하세요. 결제가 완료되면 즉시 발급됩니다.</p>
+      </div>
+      <div class="banner">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        <div><b>액세스 토큰이란?</b> 타 AI 서비스 연동 과정에서 발생하는 정책·지역 차단을 우회해 API 세션을 유지하는 전용 인증 키입니다. 발급된 토큰은 게이트웨이 요청 헤더에 포함해 사용합니다.</div>
+      </div>
+      <div class="plans reseller" id="planGrid"></div>
+    </section>
+
+    <section class="page" id="view-keys">
+      <div class="page-head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div>
+          <div class="crumb">Cloud API · 인증</div>
+          <h1>내 토큰</h1>
+          <p><span data-user-name>강금령</span>(<span data-user-id>760625</span>) 계정에 발급된 액세스 토큰 목록입니다.</p>
+        </div>
+        <button class="btn primary" type="button" data-goto="tokens">+ 새 토큰 구매</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>이름</th><th>토큰</th><th>사용량</th><th>상태</th><th>발급일</th><th>만료일</th><th>관리</th></tr>
+            </thead>
+            <tbody id="tokenTableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty hidden" id="tokenEmpty">발급된 토큰이 없습니다. 토큰 구매에서 새 토큰을 발급하세요.</div>
+      </div>
+    </section>
+
+    <section class="page" id="view-usage">
+      <div class="page-head">
+        <div class="crumb">Cloud API · 모니터링</div>
+        <h1>사용량</h1>
+        <p>게이트웨이 요청과 할당량 소진 현황입니다.</p>
+      </div>
+      <div class="stats">
+        <div class="card stat"><div class="label">오늘 요청</div><div class="value">103</div><div class="sub">최근 24시간 기준</div></div>
+        <div class="card stat"><div class="label">이번 달 요청</div><div class="value">103</div><div class="sub">할당량 1,000,000건</div></div>
+        <div class="card stat"><div class="label">평균 지연</div><div class="value">142 ms</div><div class="sub">p95 318 ms</div></div>
+        <div class="card stat"><div class="label">차단 해제율</div><div class="value">99.03%</div><div class="sub">실패 1건 / 103건</div></div>
+      </div>
+      <div class="card">
+        <div style="padding:18px 20px 4px"><h2 class="section-title">최근 요청</h2><p class="section-sub">게이트웨이 릴레이 로그</p></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>시간</th><th>엔드포인트</th><th>토큰</th><th>상태</th><th>지연</th></tr></thead>
+            <tbody>
+              <tr><td>2026. 12. 27. 21:42:08</td><td><code>POST /v1/gateway/relay</code></td><td>기본 게이트웨이 토큰</td><td><span class="badge ok">200</span></td><td>138 ms</td></tr>
+              <tr><td>2026. 12. 27. 21:41:54</td><td><code>POST /v1/gateway/relay</code></td><td>기본 게이트웨이 토큰</td><td><span class="badge ok">200</span></td><td>121 ms</td></tr>
+              <tr><td>2026. 12. 27. 21:41:31</td><td><code>POST /v1/gateway/relay</code></td><td>기본 게이트웨이 토큰</td><td><span class="badge ok">200</span></td><td>156 ms</td></tr>
+              <tr><td>2026. 12. 27. 21:40:47</td><td><code>POST /v1/gateway/relay</code></td><td>기본 게이트웨이 토큰</td><td><span class="badge off">403</span></td><td>44 ms</td></tr>
+              <tr><td>2026. 12. 27. 21:40:12</td><td><code>POST /v1/gateway/relay</code></td><td>기본 게이트웨이 토큰</td><td><span class="badge ok">200</span></td><td>147 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="view-billing">
+      <div class="page-head">
+        <div class="crumb">Cloud API · 결제</div>
+        <h1>결제</h1>
+        <p>리셀러 토큰 단가와 결제 수단, 최근 구매 내역입니다.</p>
+      </div>
+      <div class="grid-2 even">
+        <div class="card card-pad">
+          <h2 class="section-title">현재 플랜</h2>
+          <p class="section-sub">리셀러 · 하나당 ₩100</p>
+          <ul class="activity">
+            <li><span class="dot"></span> 액세스 토큰 1개당 100원 <time>단가</time></li>
+            <li><span class="dot"></span> 최소 1개 · 최대 50개까지 구매 <time>수량</time></li>
+            <li><span class="dot"></span> 발급 즉시 재판매 · 상업적 이용 가능 <time>권한</time></li>
+            <li><span class="dot"></span> 월 요청 103건 / 1,000,000건 <time>사용량</time></li>
+          </ul>
+          <button class="btn outline block" style="margin-top:14px" type="button" data-goto="tokens">토큰 구매</button>
+        </div>
+        <div class="card card-pad">
+          <h2 class="section-title">결제 수단</h2>
+          <p class="section-sub">기본 결제 수단</p>
+          <ul class="activity">
+            <li><span class="dot"></span> 신용/체크카드 •••• 4821 <time>기본</time></li>
+            <li><span class="dot"></span> 결제 계정 <span data-user-email>geumryeong.kang@gmail.com</span> <time><span data-user-name>강금령</span> (<span data-user-id>760625</span>)</time></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div style="padding:18px 20px 4px"><h2 class="section-title">구매 내역</h2><p class="section-sub">최근 3건</p></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>날짜</th><th>항목</th><th>결제 수단</th><th>금액</th><th>상태</th></tr></thead>
+            <tbody id="billingHistoryBody">
+              <tr><td>2026. 12. 27.</td><td>리셀러 토큰 1개</td><td>신용/체크카드 •••• 4821</td><td>₩100</td><td><span class="badge ok">결제 완료</span></td></tr>
+              <tr><td>2026. 12. 27.</td><td>리셀러 토큰 3개</td><td>신용/체크카드 •••• 4821</td><td>₩300</td><td><span class="badge ok">결제 완료</span></td></tr>
+              <tr><td>2026. 12. 26.</td><td>리셀러 토큰 2개</td><td>계좌이체 · 국민은행</td><td>₩200</td><td><span class="badge ok">결제 완료</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">토큰 구매</h2>
+      <button class="icon-btn" id="modalClose" type="button" aria-label="닫기" style="width:36px;height:36px">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modalFormStep">
+      <div class="order-summary" id="orderSummary"></div>
+      <form id="payForm" novalidate>
+        <div class="qty-field">
+          <span>구매 수량</span>
+          <div class="qty-control">
+            <button type="button" id="qtyMinus" aria-label="수량 줄이기">−</button>
+            <input type="number" id="qtyInput" value="1" min="1" max="50" step="1" inputmode="numeric" aria-label="토큰 수량">
+            <button type="button" id="qtyPlus" aria-label="수량 늘리기">+</button>
+          </div>
+          <span class="qty-hint">최소 1개 · 최대 50개</span>
+        </div>
+        <div class="total-row"><span>총 결제 금액</span><strong id="totalAmount">₩100</strong></div>
+        <fieldset class="field">
+          <legend>결제 수단</legend>
+          <label class="radio"><input type="radio" name="payMethod" value="신용/체크카드" checked> 신용/체크카드 <span class="radio-note">•••• 4821</span></label>
+          <label class="radio"><input type="radio" name="payMethod" value="계좌이체"> 계좌이체 <span class="radio-note">국민은행</span></label>
+          <label class="radio"><input type="radio" name="payMethod" value="카카오페이"> 카카오페이</label>
+          <label class="radio"><input type="radio" name="payMethod" value="네이버페이"> 네이버페이</label>
+        </fieldset>
+        <button type="submit" class="btn primary block" id="payBtn">결제하고 토큰 발급</button>
+        <div style="margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.6">
+          결제 시 <a href="/terms-of-service" target="_blank" rel="noopener" style="color:var(--blue-dark)">이용약관</a>에 동의하는 것으로 간주됩니다.<br>
+          회원가입 즉시 재판매 및 상업적 이용이 가능합니다.
+        </div>
+      </form>
+    </div>
+    <div class="modal-body hidden" id="modalSuccessStep">
+      <div class="success-icon">✓</div>
+      <h3>토큰이 발급되었습니다</h3>
+      <p class="muted">발급된 토큰을 복사해 연동 설정에 입력하세요. 각 토큰은 발급일로부터 30일 동안 유효합니다.</p>
+      <div class="token-result-list" id="issuedTokenList"></div>
+      <div class="issued-total"><span>결제 금액</span><strong id="issuedTotal">₩100</strong></div>
+      <div class="issued-meta" id="issuedMeta"></div>
+      <button class="btn primary" id="successDone" type="button" style="width:100%">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'gc_tokens_v2';
+  var ACCOUNTS_KEY = 'gc_accounts_v1';
+  var USER_KEY = 'gc_user';
+  var BILLING_KEY = 'gc_billing_v1';
+  var PRICE_PER_TOKEN = 100;
+  var MIN_QTY = 1;
+  var MAX_QTY = 50;
+  var DEFAULT_USAGE = 103;
+  var SEED_ACCOUNT = { name: '강금령', email: 'geumryeong.kang@gmail.com', birth: '760625', id: '760625', password: '' };
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function won(n) { return '₩' + Number(n).toLocaleString('ko-KR'); }
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '. ' + p(d.getMonth() + 1) + '. ' + p(d.getDate());
+  }
+  function randomToken() {
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    var buf = new Uint32Array(48);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(buf);
+    else for (var i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 0xffffffff);
+    var s = 'ya29.a0AfH6SMB';
+    for (var j = 0; j < buf.length; j++) s += chars[buf[j] % chars.length];
+    return s;
+  }
+
+  /* ---- accounts & session ---- */
+  function loadAccounts() {
+    try {
+      var a = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || 'null');
+      if (Array.isArray(a) && a.length) return a;
+    } catch (e) {}
+    var list = [SEED_ACCOUNT];
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); } catch (e) {}
+    return list;
+  }
+  var accounts = loadAccounts();
+
+  function findAccountByEmail(email) {
+    email = String(email || '').toLowerCase();
+    for (var i = 0; i < accounts.length; i++) {
+      if (String(accounts[i].email).toLowerCase() === email) return accounts[i];
+    }
+    return null;
+  }
+
+  var currentUser = null;
+  try { currentUser = JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (e) {}
+  if (!currentUser || !currentUser.email) {
+    if (location.protocol === 'file:') {
+      currentUser = SEED_ACCOUNT;
+    } else {
+      location.replace('/signin');
+      return;
+    }
+  }
+  var acct = findAccountByEmail(currentUser.email);
+  var displayUser = {
+    name: (acct && acct.name) || currentUser.name || '사용자',
+    email: currentUser.email,
+    id: (acct && acct.id) || currentUser.id || '760625',
+    birth: (acct && acct.birth) || currentUser.birth || ''
+  };
+
+  function fillUserFields() {
+    document.querySelectorAll('[data-user-name]').forEach(function (el) { el.textContent = displayUser.name; });
+    document.querySelectorAll('[data-user-id]').forEach(function (el) { el.textContent = displayUser.id; });
+    document.querySelectorAll('[data-user-email]').forEach(function (el) { el.textContent = displayUser.email; });
+    document.querySelectorAll('[data-user-initial]').forEach(function (el) { el.textContent = displayUser.name.charAt(0) || 'G'; });
+    var project = 'user-' + (displayUser.id || '760625');
+    document.querySelectorAll('[data-user-project]').forEach(function (el) { el.textContent = project; });
+  }
+
+  /* ---- tokens ---- */
+  function loadState() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (parsed && Array.isArray(parsed.tokens) && parsed.tokens.length) return parsed;
+    } catch (e) {}
+    var now = Date.now();
+    var seed = {
+      tokens: [{
+        id: 'tok_seed_' + now.toString(36),
+        name: '리셀러 토큰 1',
+        token: randomToken(),
+        created: now - 5 * 86400000,
+        expires: now + 25 * 86400000,
+        status: 'active',
+        usage: DEFAULT_USAGE,
+        seq: 1
+      }]
+    };
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(seed)); } catch (e) {}
+    return seed;
+  }
+  var state = loadState();
+  state.tokens.forEach(function (t) { if (typeof t.usage !== 'number') t.usage = DEFAULT_USAGE; });
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---- billing history ---- */
+  function loadBilling() {
+    try {
+      var rows = JSON.parse(localStorage.getItem(BILLING_KEY) || 'null');
+      if (Array.isArray(rows) && rows.length) return rows;
+    } catch (e) {}
+    var now = Date.now();
+    var seed = [
+      { date: fmtDate(now), item: '리셀러 토큰 1개', method: '신용/체크카드 •••• 4821', amount: 100 },
+      { date: fmtDate(now - 86400000), item: '리셀러 토큰 3개', method: '신용/체크카드 •••• 4821', amount: 300 },
+      { date: fmtDate(now - 2 * 86400000), item: '리셀러 토큰 2개', method: '계좌이체 · 국민은행', amount: 200 }
+    ];
+    try { localStorage.setItem(BILLING_KEY, JSON.stringify(seed)); } catch (e) {}
+    return seed;
+  }
+  var billingRows = loadBilling();
+  function saveBilling() {
+    try { localStorage.setItem(BILLING_KEY, JSON.stringify(billingRows)); } catch (e) {}
+  }
+  function renderBilling() {
+    var tbody = document.getElementById('billingHistoryBody');
+    if (!tbody) return;
+    tbody.innerHTML = billingRows.slice(0, 8).map(function (r) {
+      return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.item) + '</td><td>' + esc(r.method) +
+        '</td><td>' + esc(won(r.amount)) + '</td><td><span class="badge ok">결제 완료</span></td></tr>';
+    }).join('');
+  }
+
+  /* ---- toast & copy ---- */
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('클립보드에 복사됨'); }
+    catch (e) { showToast('복사 실패'); }
+    ta.remove();
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { showToast('클립보드에 복사됨'); }, function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  /* ---- counts ---- */
+  function updateActiveCount() {
+    var active = state.tokens.filter(function (t) { return t.status === 'active'; }).length;
+    document.querySelectorAll('[data-active-tokens]').forEach(function (el) { el.textContent = active; });
+  }
+
+  /* ---- plan card (reseller pricing) ---- */
+  function renderPlans() {
+    var grid = document.getElementById('planGrid');
+    var features = [
+      '액세스 토큰 1개당 ' + won(PRICE_PER_TOKEN),
+      '수량 ' + MIN_QTY + '~' + MAX_QTY + '개 선택 · 결제 즉시 발급',
+      '발급 즉시 재판매 가능 · 상업적 이용 제한 없음',
+      '토큰당 사용량 ' + DEFAULT_USAGE + '건 기준 · 월 1,000,000건',
+      '토큰 유효기간 30일'
+    ];
+    grid.innerHTML =
+      '<div class="plan featured">' +
+        '<span class="plan-badge">리셀러</span>' +
+        '<h3>리셀러 토큰</h3>' +
+        '<p class="plan-desc">필요한 수량만큼 하나당 100원에 구매해 바로 재판매하세요.</p>' +
+        '<div class="price-line">토큰 1개당 ' + won(PRICE_PER_TOKEN) + ' <small>/ 개</small></div>' +
+        '<div class="unit-row"><span>수량 범위</span><strong>' + MIN_QTY + ' ~ ' + MAX_QTY + '개</strong></div>' +
+        '<ul>' + features.map(function (f) {
+          return '<li><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>' + esc(f) + '</li>';
+        }).join('') + '</ul>' +
+        '<button class="btn primary block" type="button" data-buy>토큰 구매하기</button>' +
+      '</div>';
+    grid.querySelector('[data-buy]').addEventListener('click', openModal);
+  }
+
+  /* ---- token table ---- */
+  function renderTokens() {
+    var tbody = document.getElementById('tokenTableBody');
+    var empty = document.getElementById('tokenEmpty');
+    tbody.innerHTML = '';
+    empty.classList.toggle('hidden', state.tokens.length > 0);
+    state.tokens.forEach(function (t) {
+      var active = t.status === 'active';
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><div class="tok-name">' + esc(t.name) + '</div><div class="tok-plan">리셀러 · 하나당 ' + won(PRICE_PER_TOKEN) + '</div></td>' +
+        '<td><div class="tok-cell"><code class="tok-code" title="' + esc(t.token) + '">' + esc(t.token) + '</code>' +
+          (active ? '<button class="mini-btn" type="button" data-copy="' + esc(t.token) + '">복사</button>' : '') + '</div></td>' +
+        '<td>' + esc(String(t.usage == null ? DEFAULT_USAGE : t.usage)) + '건</td>' +
+        '<td>' + (active ? '<span class="badge ok">활성</span>' : '<span class="badge off">폐기됨</span>') + '</td>' +
+        '<td>' + fmtDate(t.created) + '</td>' +
+        '<td>' + fmtDate(t.expires) + '</td>' +
+        '<td>' + (active ? '<button class="mini-btn danger" type="button" data-revoke="' + esc(t.id) + '">폐기</button>' : '—') + '</td>';
+      tbody.appendChild(tr);
+    });
+    updateActiveCount();
+  }
+
+  /* ---- navigation ---- */
+  function switchView(name) {
+    var page = document.getElementById('view-' + name);
+    if (!page) return;
+    document.querySelectorAll('.page').forEach(function (v) { v.classList.toggle('active', v === page); });
+    document.querySelectorAll('.nav-item').forEach(function (n) { n.classList.toggle('active', n.dataset.view === name); });
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.nav-item').forEach(function (item) {
+    item.addEventListener('click', function () { switchView(item.dataset.view); });
+  });
+
+  /* ---- profile dropdown ---- */
+  var profileChip = document.getElementById('profileChip');
+  var profileMenu = document.getElementById('profileMenu');
+  profileChip.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = profileMenu.classList.toggle('open');
+    profileChip.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  function closeProfile() {
+    profileMenu.classList.remove('open');
+    profileChip.setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.profile')) closeProfile();
+    var goto = e.target.closest('[data-goto]');
+    if (goto) {
+      e.preventDefault();
+      switchView(goto.dataset.goto);
+      closeProfile();
+    }
+  });
+  document.getElementById('logoutLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    try { localStorage.removeItem(USER_KEY); } catch (err) {}
+    location.href = '/signin';
+  });
+
+  /* ---- token table events ---- */
+  document.getElementById('tokenTableBody').addEventListener('click', function (e) {
+    var copyBtn = e.target.closest('[data-copy]');
+    if (copyBtn) { copyText(copyBtn.dataset.copy); return; }
+    var revokeBtn = e.target.closest('[data-revoke]');
+    if (revokeBtn) {
+      var id = revokeBtn.dataset.revoke;
+      state.tokens = state.tokens.map(function (t) {
+        return t.id === id ? Object.assign({}, t, { status: 'revoked' }) : t;
+      });
+      saveState();
+      renderTokens();
+      showToast('토큰이 폐기되었습니다');
+    }
+  });
+
+  /* ---- purchase modal ---- */
+  var modalBackdrop = document.getElementById('modalBackdrop');
+  var modalFormStep = document.getElementById('modalFormStep');
+  var modalSuccessStep = document.getElementById('modalSuccessStep');
+  var payForm = document.getElementById('payForm');
+  var payBtn = document.getElementById('payBtn');
+  var qtyInput = document.getElementById('qtyInput');
+  var qtyMinus = document.getElementById('qtyMinus');
+  var qtyPlus = document.getElementById('qtyPlus');
+  var totalAmount = document.getElementById('totalAmount');
+  var issuedTokenList = document.getElementById('issuedTokenList');
+  var issuedTotal = document.getElementById('issuedTotal');
+  var qty = 1;
+
+  function clampQty(n) {
+    n = parseInt(n, 10);
+    if (!isFinite(n)) n = 1;
+    return Math.max(MIN_QTY, Math.min(MAX_QTY, n));
+  }
+  function setQty(n) {
+    qty = clampQty(n);
+    qtyInput.value = String(qty);
+    qtyMinus.disabled = qty <= MIN_QTY;
+    qtyPlus.disabled = qty >= MAX_QTY;
+    totalAmount.textContent = won(qty * PRICE_PER_TOKEN);
+  }
+  qtyInput.addEventListener('input', function () {
+    var v = parseInt(qtyInput.value, 10);
+    if (isFinite(v)) {
+      qty = clampQty(v);
+      qtyMinus.disabled = qty <= MIN_QTY;
+      qtyPlus.disabled = qty >= MAX_QTY;
+      totalAmount.textContent = won(qty * PRICE_PER_TOKEN);
+    }
+  });
+  qtyInput.addEventListener('blur', function () { setQty(qtyInput.value); });
+  qtyMinus.addEventListener('click', function () { setQty(qty - 1); });
+  qtyPlus.addEventListener('click', function () { setQty(qty + 1); });
+
+  function openModal() {
+    document.getElementById('orderSummary').innerHTML =
+      '<div class="os-top"><strong>리셀러 토큰</strong><span class="os-price">' + won(PRICE_PER_TOKEN) + ' / 개</span></div>' +
+      '<div class="os-desc">수량을 선택하면 총 결제 금액이 자동 계산됩니다.</div>' +
+      '<div class="os-list">결제 계정: ' + esc(displayUser.email) + ' · ' + esc(displayUser.name) + ' (' + esc(displayUser.id) + ')</div>';
+    setQty(1);
+    payBtn.disabled = false;
+    payBtn.textContent = '결제하고 토큰 발급';
+    issuedTokenList.innerHTML = '';
+    modalFormStep.classList.remove('hidden');
+    modalSuccessStep.classList.add('hidden');
+    modalBackdrop.classList.add('show');
+    modalBackdrop.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal() {
+    modalBackdrop.classList.remove('show');
+    modalBackdrop.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', function (e) { if (e.target === modalBackdrop) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  issuedTokenList.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-copy]');
+    if (btn) copyText(btn.dataset.copy);
+  });
+
+  payForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (payBtn.disabled) return;
+    setQty(qtyInput.value);
+    payBtn.disabled = true;
+    payBtn.textContent = '결제 승인 중…';
+    var count = qty;
+    var total = count * PRICE_PER_TOKEN;
+    var method = payForm.querySelector('input[name="payMethod"]:checked').value;
+
+    setTimeout(function () {
+      var now = Date.now();
+      var seq = state.tokens.reduce(function (m, t) { return Math.max(m, t.seq || 0); }, 0);
+      var issued = [];
+      for (var i = 0; i < count; i++) {
+        seq++;
+        issued.push({
+          id: 'tok_' + now.toString(36) + i + Math.random().toString(36).slice(2, 6),
+          name: '리셀러 토큰 ' + seq,
+          token: randomToken(),
+          created: now,
+          expires: now + 30 * 86400000,
+          status: 'active',
+          usage: DEFAULT_USAGE,
+          seq: seq
+        });
+      }
+      state.tokens = issued.concat(state.tokens);
+      saveState();
+      renderTokens();
+
+      issuedTokenList.innerHTML = issued.map(function (t, idx) {
+        return '<div class="token-box">' +
+          '<span class="tk-label">토큰 ' + (idx + 1) + '</span>' +
+          '<code>' + esc(t.token) + '</code>' +
+          '<button type="button" class="btn outline" data-copy="' + esc(t.token) + '">복사</button>' +
+          '</div>';
+      }).join('');
+      issuedTotal.textContent = won(total);
+      document.getElementById('issuedMeta').innerHTML =
+        '<b>수량</b> ' + count + '개 · <b>단가</b> ' + won(PRICE_PER_TOKEN) + ' · <b>결제 수단</b> ' + esc(method) + '<br>' +
+        '<b>결제 계정</b> ' + esc(displayUser.email) + ' (' + esc(displayUser.name) + ' · ' + esc(displayUser.id) + ')<br>' +
+        '<b>발급일</b> ' + fmtDate(now) + ' · <b>만료일</b> ' + fmtDate(now + 30 * 86400000);
+
+      billingRows.unshift({ date: fmtDate(now), item: '리셀러 토큰 ' + count + '개', method: method === '신용/체크카드' ? '신용/체크카드 •••• 4821' : method, amount: total });
+      if (billingRows.length > 20) billingRows = billingRows.slice(0, 20);
+      saveBilling();
+      renderBilling();
+
+      modalFormStep.classList.add('hidden');
+      modalSuccessStep.classList.remove('hidden');
+      payBtn.disabled = false;
+      payBtn.textContent = '결제하고 토큰 발급';
+      showToast(count + '개 토큰이 발급되었습니다');
+    }, 900);
+  });
+
+  document.getElementById('successDone').addEventListener('click', function () {
+    closeModal();
+    switchView('keys');
+  });
+
+  /* ---- boot ---- */
+  fillUserFields();
+  renderPlans();
+  renderTokens();
+  renderBilling();
+})();
+</script>
+</body>
+</html>
