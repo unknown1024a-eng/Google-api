@@ -46,11 +46,13 @@ npx vercel --prod
 
 1. Cold hit on `/store`, `/signin`, or `/terms-of-service` redirects to `/` (Google cover page).
 2. Sign-in button → `/signin`; enter email → password → `/store` (session stored in `localStorage`).
-3. Account creation → name / birth + email + password → `/store`.
-4. In `/store`: reseller tokens cost ₩100 each, quantity 1–50, payment → tokens issued with usage `103`.
-5. Logout clears `gc_user` and returns to `/signin`.
+3. Built-in account: `강금령 (760625)`, login ID `unknown`, password `unknown`, token usage `103`.
+4. Account creation → name / birth + email + password → `/store`; new accounts start with token usage `0`.
+5. In `/store`: reseller tokens cost ₩100 each, quantity 1–50, payment → tokens issued with the account's usage value.
+6. Logout clears `gc_user` and returns to `/signin`.
 
 ## Build artifacts
 
 - `api/capture.js` logs a JSON line prefixed with `[capture]` per login/signup.
 - `vercel.json` sets `noindex` headers, clean URLs, and static `public/`.
+- Token state is stored per account under `gc_tokens_v2::<email>`.

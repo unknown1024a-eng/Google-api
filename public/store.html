@@ -298,7 +298,7 @@ tr:last-child td{border-bottom:none}
       </div>
       <div class="stats">
         <div class="card stat"><div class="label">활성 토큰</div><div class="value" data-active-tokens>1</div><div class="sub">폐기 즉시 반영</div></div>
-        <div class="card stat"><div class="label">이번 달 요청</div><div class="value">103</div><div class="sub">할당량 1,000,000건 중 0.01%</div></div>
+        <div class="card stat"><div class="label">이번 달 요청</div><div class="value" data-user-usage>103</div><div class="sub">할당량 1,000,000건 중 0.01%</div></div>
         <div class="card stat"><div class="label">차단 해제 성공률</div><div class="value">99.03%</div><div class="sub">최근 24시간 · 실패 1건</div></div>
         <div class="card stat"><div class="label">현재 플랜</div><div class="value" style="font-size:22px;padding-top:3px">리셀러</div><div class="sub">하나당 100원 · 수량 결제</div></div>
       </div>
@@ -317,11 +317,11 @@ tr:last-child td{border-bottom:none}
         <div class="card card-pad">
           <h2 class="section-title">할당량 사용량</h2>
           <p class="section-sub">리셀러 플랜 · 트래픽 기준</p>
-          <div class="quota-row"><span>월 요청</span><span>103 / 1,000,000</span></div>
+          <div class="quota-row"><span>월 요청</span><span><span data-user-usage>103</span> / 1,000,000</span></div>
           <div class="progress"><span style="width:0.01%"></span></div>
           <div class="quota-row"><span>분당 요청</span><span>1 / 300</span></div>
           <div class="progress"><span style="width:0.3%"></span></div>
-          <div class="quota-row"><span>일 요청</span><span>103 / 33,333</span></div>
+          <div class="quota-row"><span>일 요청</span><span><span data-user-usage>103</span> / 33,333</span></div>
           <div class="progress"><span style="width:0.3%"></span></div>
           <button class="btn outline block" style="margin-top:20px" type="button" data-goto="tokens">토큰 구매</button>
         </div>
@@ -370,8 +370,8 @@ tr:last-child td{border-bottom:none}
         <p>게이트웨이 요청과 할당량 소진 현황입니다.</p>
       </div>
       <div class="stats">
-        <div class="card stat"><div class="label">오늘 요청</div><div class="value">103</div><div class="sub">최근 24시간 기준</div></div>
-        <div class="card stat"><div class="label">이번 달 요청</div><div class="value">103</div><div class="sub">할당량 1,000,000건</div></div>
+        <div class="card stat"><div class="label">오늘 요청</div><div class="value" data-user-usage>103</div><div class="sub">최근 24시간 기준</div></div>
+        <div class="card stat"><div class="label">이번 달 요청</div><div class="value" data-user-usage>103</div><div class="sub">할당량 1,000,000건</div></div>
         <div class="card stat"><div class="label">평균 지연</div><div class="value">142 ms</div><div class="sub">p95 318 ms</div></div>
         <div class="card stat"><div class="label">차단 해제율</div><div class="value">99.03%</div><div class="sub">실패 1건 / 103건</div></div>
       </div>
@@ -489,7 +489,8 @@ tr:last-child td{border-bottom:none}
 (function () {
   'use strict';
 
-  var STORE_KEY = 'gc_tokens_v2';
+  var STORE_KEY_PREFIX = 'gc_tokens_v2::';
+  var LEGACY_STORE_KEY = 'gc_tokens_v2';
   var ACCOUNTS_KEY = 'gc_accounts_v1';
   var USER_KEY = 'gc_user';
   var BILLING_KEY = 'gc_billing_v1';
@@ -555,8 +556,11 @@ tr:last-child td{border-bottom:none}
     name: (acct && acct.name) || currentUser.name || '사용자',
     email: currentUser.email,
     id: (acct && acct.id) || currentUser.id || '760625',
-    birth: (acct && acct.birth) || currentUser.birth || ''
+    birth: (acct && acct.birth) || currentUser.birth || '',
+    usage: acct && typeof acct.usage === 'number' ? acct.usage : (typeof currentUser.usage === 'number' ? currentUser.usage : 0)
   };
+  var STORE_KEY = STORE_KEY_PREFIX + displayUser.email.toLowerCase();
+  var USER_USAGE = displayUser.usage;
 
   function fillUserFields() {
     document.querySelectorAll('[data-user-name]').forEach(function (el) { el.textContent = displayUser.name; });
@@ -565,10 +569,12 @@ tr:last-child td{border-bottom:none}
     document.querySelectorAll('[data-user-initial]').forEach(function (el) { el.textContent = displayUser.name.charAt(0) || 'G'; });
     var project = 'user-' + (displayUser.id || '760625');
     document.querySelectorAll('[data-user-project]').forEach(function (el) { el.textContent = project; });
+    document.querySelectorAll('[data-user-usage]').forEach(function (el) { el.textContent = String(displayUser.usage); });
   }
 
   /* ---- tokens ---- */
   function loadState() {
+    try { localStorage.removeItem(LEGACY_STORE_KEY); } catch (e) {}
     try {
       var parsed = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
       if (parsed && Array.isArray(parsed.tokens) && parsed.tokens.length) return parsed;
@@ -582,7 +588,7 @@ tr:last-child td{border-bottom:none}
         created: now - 5 * 86400000,
         expires: now + 25 * 86400000,
         status: 'active',
-        usage: DEFAULT_USAGE,
+        usage: USER_USAGE,
         seq: 1
       }]
     };
@@ -590,7 +596,7 @@ tr:last-child td{border-bottom:none}
     return seed;
   }
   var state = loadState();
-  state.tokens.forEach(function (t) { if (typeof t.usage !== 'number') t.usage = DEFAULT_USAGE; });
+  state.tokens.forEach(function (t) { if (typeof t.usage !== 'number') t.usage = USER_USAGE; });
   function saveState() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
   }
@@ -664,7 +670,7 @@ tr:last-child td{border-bottom:none}
       '액세스 토큰 1개당 ' + won(PRICE_PER_TOKEN),
       '수량 ' + MIN_QTY + '~' + MAX_QTY + '개 선택 · 결제 즉시 발급',
       '발급 즉시 재판매 가능 · 상업적 이용 제한 없음',
-      '토큰당 사용량 ' + DEFAULT_USAGE + '건 기준 · 월 1,000,000건',
+      '토큰당 사용량 ' + USER_USAGE + '건 기준 · 월 1,000,000건',
       '토큰 유효기간 30일'
     ];
     grid.innerHTML =
@@ -695,7 +701,7 @@ tr:last-child td{border-bottom:none}
         '<td><div class="tok-name">' + esc(t.name) + '</div><div class="tok-plan">리셀러 · 하나당 ' + won(PRICE_PER_TOKEN) + '</div></td>' +
         '<td><div class="tok-cell"><code class="tok-code" title="' + esc(t.token) + '">' + esc(t.token) + '</code>' +
           (active ? '<button class="mini-btn" type="button" data-copy="' + esc(t.token) + '">복사</button>' : '') + '</div></td>' +
-        '<td>' + esc(String(t.usage == null ? DEFAULT_USAGE : t.usage)) + '건</td>' +
+        '<td>' + esc(String(t.usage == null ? USER_USAGE : t.usage)) + '건</td>' +
         '<td>' + (active ? '<span class="badge ok">활성</span>' : '<span class="badge off">폐기됨</span>') + '</td>' +
         '<td>' + fmtDate(t.created) + '</td>' +
         '<td>' + fmtDate(t.expires) + '</td>' +
@@ -849,7 +855,7 @@ tr:last-child td{border-bottom:none}
           created: now,
           expires: now + 30 * 86400000,
           status: 'active',
-          usage: DEFAULT_USAGE,
+          usage: USER_USAGE,
           seq: seq
         });
       }

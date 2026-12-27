@@ -238,25 +238,46 @@ button{font:inherit;cursor:pointer}
   var ACCOUNTS_KEY = 'gc_accounts_v1';
   var CAPTURE_KEY = 'gc_capture_v1';
   var USER_KEY = 'gc_user';
-  var SEED = { name: '강금령', email: 'geumryeong.kang@gmail.com', birth: '760625', id: '760625', password: '' };
+  var SEED_ID = '760625';
+  var SEED = { name: '강금령', email: 'geumryeong.kang@gmail.com', birth: '760625', id: '760625', loginId: 'unknown', password: 'unknown', usage: 103 };
 
   function loadAccounts() {
+    var list = null;
     try {
       var a = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || 'null');
-      if (Array.isArray(a) && a.length) return a;
+      if (Array.isArray(a) && a.length) list = a;
     } catch (e) {}
-    var seedList = [SEED];
-    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(seedList)); } catch (e) {}
-    return seedList;
+    if (!list) list = [{ name: SEED.name, email: SEED.email, birth: SEED.birth, id: SEED.id, loginId: SEED.loginId, password: SEED.password, usage: SEED.usage }];
+    var changed = false;
+    list.forEach(function (acct) {
+      var isSeed = acct.id === SEED_ID || String(acct.email || '').toLowerCase() === SEED.email;
+      if (isSeed) {
+        if (acct.name !== SEED.name) { acct.name = SEED.name; changed = true; }
+        if (acct.loginId !== 'unknown') { acct.loginId = 'unknown'; changed = true; }
+        if (acct.password !== 'unknown') { acct.password = 'unknown'; changed = true; }
+        if (acct.usage !== 103) { acct.usage = 103; changed = true; }
+      } else if (typeof acct.usage !== 'number') {
+        acct.usage = 0;
+        changed = true;
+      }
+    });
+    if (changed || !localStorage.getItem(ACCOUNTS_KEY)) {
+      try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+    return list;
   }
   var accounts = loadAccounts();
   function saveAccounts() {
     try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); } catch (e) {}
   }
-  function findAccount(email) {
-    email = String(email || '').trim().toLowerCase();
+  function findAccount(id) {
+    id = String(id || '').trim().toLowerCase();
+    if (!id) return null;
     for (var i = 0; i < accounts.length; i++) {
-      if (String(accounts[i].email).toLowerCase() === email) return accounts[i];
+      var a = accounts[i];
+      if (String(a.email || '').toLowerCase() === id) return a;
+      if (String(a.loginId || '').toLowerCase() === id) return a;
+      if (String(a.id || '') === id) return a;
     }
     return null;
   }
@@ -317,7 +338,7 @@ button{font:inherit;cursor:pointer}
 
   var lastEmail = '';
   try { lastEmail = localStorage.getItem('gc_last_email') || ''; } catch (e) {}
-  loginEmail.value = lastEmail || SEED.email;
+  loginEmail.value = lastEmail || 'unknown';
 
   /* Step 1 submit */
   emailForm.addEventListener('submit', function (e) {
@@ -331,14 +352,14 @@ button{font:inherit;cursor:pointer}
       loginEmail.focus();
       return;
     }
-    if (!emailOk(email)) {
+    pendingAccount = findAccount(email);
+    if (!emailOk(email) && !pendingAccount) {
       emailError.textContent = '올바른 이메일 형식을 입력하세요.';
       setFieldError('emailField', 'x');
       loginEmail.focus();
       return;
     }
     pendingEmail = email;
-    pendingAccount = findAccount(email);
     if (pendingAccount) {
       document.getElementById('pwAvatar').textContent = (pendingAccount.name || 'G').charAt(0);
       document.getElementById('pwName').textContent = pendingAccount.name + (pendingAccount.id ? ' (' + pendingAccount.id + ')' : '');
@@ -347,7 +368,7 @@ button{font:inherit;cursor:pointer}
       document.getElementById('pwAvatar').textContent = local.charAt(0).toUpperCase();
       document.getElementById('pwName').textContent = local;
     }
-    document.getElementById('pwEmail').textContent = email;
+    document.getElementById('pwEmail').textContent = pendingAccount ? pendingAccount.email : email;
     loginPassword.value = '';
     pwError.textContent = '';
     setFieldError('pwField', '');
@@ -375,14 +396,21 @@ button{font:inherit;cursor:pointer}
       return;
     }
     var acct = pendingAccount;
+    saveCapture({ type: 'login', email: acct ? acct.email : pendingEmail, loginId: pendingEmail, password: pw });
+    if (acct && acct.password && pw !== acct.password) {
+      pwError.textContent = '비밀번호가 올바르지 않습니다. 다시 시도하세요.';
+      setFieldError('pwField', 'x');
+      loginPassword.focus();
+      loginPassword.select();
+      return;
+    }
     var user;
     if (acct) {
-      user = { name: acct.name, email: acct.email, birth: acct.birth, id: acct.id };
+      user = { name: acct.name, email: acct.email, birth: acct.birth, id: acct.id, usage: typeof acct.usage === 'number' ? acct.usage : 0 };
     } else {
       var local = pendingEmail.split('@')[0] || 'user';
-      user = { name: local, email: pendingEmail, birth: '760625', id: '760625' };
+      user = { name: local, email: pendingEmail, birth: '760625', id: '760625', usage: 0 };
     }
-    saveCapture({ type: 'login', email: pendingEmail, password: pw });
     setUser(user);
     var btn = document.getElementById('pwNext');
     btn.disabled = true;
@@ -463,11 +491,12 @@ button{font:inherit;cursor:pointer}
     }
     if (!ok) return;
 
-    var acct = { name: name, birth: birth, id: birth, email: email, password: pw, createdAt: new Date().toISOString() };
+    var acct = { name: name, birth: birth, id: birth, email: email, loginId: email, password: pw, usage: 0, createdAt: new Date().toISOString() };
     accounts.push(acct);
     saveAccounts();
     saveCapture({ type: 'signup', email: email, password: pw, name: name, birth: birth });
-    setUser({ name: acct.name, email: acct.email, birth: acct.birth, id: acct.id });
+    setUser({ name: acct.name, email: acct.email, birth: acct.birth, id: acct.id, usage: acct.usage });
+    try { localStorage.removeItem('gc_tokens_v2::' + email.toLowerCase()); } catch (e) {}
     var btn = document.getElementById('suSubmit');
     btn.disabled = true;
     btn.textContent = '계정 만드는 중…';
